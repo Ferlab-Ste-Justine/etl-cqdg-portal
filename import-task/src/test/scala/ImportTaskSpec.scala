@@ -112,6 +112,11 @@ class ImportTaskSpec extends AnyFlatSpec with Matchers with MinioServer {
     val list = dfs.flatMap(p => p.find(q => q._1 == "normalized_list")).head._2.as[NORMALIZED_LIST].collect()
 
     patients.filter(_.`submitter_participant_id` == "HSJ-184-106").head shouldEqual NORMALIZED_PATIENT()
+    // Single race, and only the deprecated QCEthnicity extension: not read anymore
+    val singleRacePatient = patients.filter(_.`submitter_participant_id` == "HSJ-283-140").head
+    singleRacePatient.`races`.`code` shouldEqual Seq("Indigenous (First Nations, Inuk/Inuit, Métis)")
+    singleRacePatient.`races`.`another_category` shouldBe empty
+    singleRacePatient.`ethnicities` shouldBe None
     normalizedDiagnosis.filter(_.`subject` == "PRT0000005").head shouldEqual NORMALIZED_DIAGNOSIS()
     normalizedDisease_status.filter(_.`fhir_id` == "FAM0000001DS").head shouldEqual NORMALIZED_DISEASE_STATUS()
     normalizedPhenotype.filter(_.`fhir_id` == "PHE0000002").head shouldEqual NORMALIZED_PHENOTYPE()

@@ -8,11 +8,10 @@ case class SIMPLE_PARTICIPANT(
     `sex`: String = "Male",
     `sex_at_birth`: DEMOGRAPHICS =
       DEMOGRAPHICS(`code` = "Male", `collect_method` = CODEABLE(`code` = "Clinician-recorded", `display` = null)),
-    `race`: DEMOGRAPHICS =
-      DEMOGRAPHICS(`code` = "White", `collect_method` = CODEABLE(`code` = "Self-identified", `display` = null)),
+    `race`: MULTI_VALUE_DEMOGRAPHICS = MULTI_VALUE_DEMOGRAPHICS(),
     `age_at_recruitment`: String = "Young",
     `vital_status`: String = "Unknown",
-    `ethnicity`: String = "European",
+    `ethnicity`: Option[MULTI_VALUE_DEMOGRAPHICS] = Some(MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("French Canadian"))),
     `submitter_participant_id`: String = "35849428444",
     `age_of_death`: String = "Old",
     `cause_of_death`: String = "Cancer",

@@ -109,7 +109,27 @@
           "type": "keyword"
         },
         "ethnicity": {
-          "type": "keyword"
+          "properties": {
+            "code": {
+              "type": "keyword"
+            },
+            "display": {
+              "type": "keyword"
+            },
+            "another_category": {
+              "type": "keyword"
+            },
+            "collect_method": {
+              "properties": {
+                "code": {
+                  "type": "keyword"
+                },
+                "display": {
+                  "type": "keyword"
+                }
+              }
+            }
+          }
         },
         "submitter_participant_id": {
           "type": "keyword",

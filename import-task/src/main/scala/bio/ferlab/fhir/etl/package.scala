@@ -24,7 +24,7 @@ package object etl {
   val DOCUMENT_MD5SUM_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/FileMd5SumExtension"
   val AGE_AT_RECRUITMENT_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/AgeAtRecruitment"
   // Patient
-  val ETHNICITY_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/QCEthnicity"
+  val ETHNICITY_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/Ethnicity"
   val GENDER_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/Gender"
   val CANCER_ANATOMIC_LOCATION_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/CancerBiospecimenAnatomicLocation"
   val TUMOR_HISTOLOGICAL_TYPE_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/TumorHistologicalType"
