@@ -27,8 +27,6 @@ object Transformations {
         .withColumn("sex_at_birth", extractDemographicStruct(col("sexAtBirthExt"), "sexAtBirth"))
         .withColumn("sex", lower(extractFromExtensionValueCoding(col("sexAtBirthExt"), "sexAtBirth")))
         .withColumn("raceExt", firstNonNull(filter(col("extension"), col => col("url") === RACE_S_D))("extension"))
-        // Written as `races` / `ethnicities` (not `race` / `ethnicity`): the types changed and the normalized Delta
-        // table can't change a column type on a partition overwrite. prepare-index maps them back (CQDG-1725).
         .withColumn("races", extractMultiValueDemographicStruct(col("raceExt"), "race"))
         .withColumn(
           "ethnicityExt",

@@ -31,9 +31,9 @@ object Utils {
       df.withColumn("dataset", datasets).drop("datasets")
     }
 
-    /** Maps import-task's multi-valued `races` / `ethnicities` back to the indexed `race` / `ethnicity` (CQDG-1725).
-      * Partitions written before that still only hold the legacy single-valued `race` struct, which is wrapped into
-      * arrays, and the legacy `ethnicity` string (deprecated QCEthnicity), which is not indexed anymore.
+    /** Maps import-task's multi-valued `races` / `ethnicities` back to the indexed `race` / `ethnicity`. Partitions
+      * written before that still only hold the legacy single-valued `race` struct, which is wrapped into arrays, and
+      * the legacy `ethnicity` string (deprecated QCEthnicity), which is not indexed anymore.
       */
     def withMultiValueDemographicColumns: DataFrame = {
       def hasColumn(name: String): Boolean = df.columns.contains(name)
