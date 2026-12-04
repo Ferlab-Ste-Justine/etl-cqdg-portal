@@ -19,7 +19,6 @@ class StudyCentricSpec extends AnyFlatSpec with Matchers with WithSparkSession {
   val patient3: PATIENT_INPUT = PATIENT_INPUT(
     `fhir_id` = "PRT0000003",
     `age_at_recruitment` = "Young",
-    `ethnicity` = "aboriginal",
     `submitter_participant_id` = "35849430470"
   )
   val patient4: PATIENT_INPUT = PATIENT_INPUT(`fhir_id` = "PRT0000004", `submitter_participant_id` = "Excluded1")

@@ -1,11 +1,25 @@
 package bio.ferlab.fhir.etl.common
 
 import bio.ferlab.fhir.etl.common.OntologyUtils._
-import org.apache.spark.sql.DataFrame
+import org.apache.spark.sql.{Column, DataFrame}
 import org.apache.spark.sql.functions.{when, _}
-import org.apache.spark.sql.types.{StringType, StructType}
+import org.apache.spark.sql.types.{ArrayType, StringType, StructField, StructType}
 
 object Utils {
+
+  /** Type of the multi-valued `race` / `ethnicity` structs built by import-task's `extractMultiValueDemographicStruct`.
+    */
+  val MultiValueDemographicsType: StructType = StructType(
+    Seq(
+      StructField("code", ArrayType(StringType)),
+      StructField("display", ArrayType(StringType)),
+      StructField(
+        "collect_method",
+        StructType(Seq(StructField("code", StringType), StructField("display", StringType)))
+      ),
+      StructField("another_category", ArrayType(StringType))
+    )
+  )
 
   implicit class DataFrameOperations(df: DataFrame) {
 
@@ -15,6 +29,45 @@ object Utils {
         if (hasLegacyDataset) coalesce(col("datasets"), when(col("dataset").isNotNull, array(col("dataset"))))
         else col("datasets")
       df.withColumn("dataset", datasets).drop("datasets")
+    }
+
+    /** Maps import-task's multi-valued `races` / `ethnicities` back to the indexed `race` / `ethnicity`. Partitions
+      * written before that still only hold the legacy single-valued `race` struct, which is wrapped into arrays, and
+      * the legacy `ethnicity` string (deprecated QCEthnicity), which is not indexed anymore.
+      */
+    def withMultiValueDemographicColumns: DataFrame = {
+      def hasColumn(name: String): Boolean = df.columns.contains(name)
+      def asArray(value: Column): Column = filter(array(value), v => v.isNotNull)
+
+      val hasLegacyRace = df.schema
+        .find(_.name == "race")
+        .exists(_.dataType match {
+          case s: StructType => s.find(_.name == "code").exists(_.dataType == StringType)
+          case _             => false
+        })
+      val legacyRace =
+        when(
+          col("race").isNotNull,
+          struct(
+            asArray(col("race.code")).as("code"),
+            asArray(col("race.display")).as("display"),
+            col("race.collect_method").as("collect_method"),
+            asArray(col("race.another_category")).as("another_category")
+          )
+        )
+      val nullDemographics = lit(null).cast(MultiValueDemographicsType)
+
+      val race = (hasColumn("races"), hasLegacyRace) match {
+        case (true, true)   => coalesce(col("races"), legacyRace)
+        case (true, false)  => col("races")
+        case (false, true)  => legacyRace
+        case (false, false) => nullDemographics
+      }
+      val ethnicity = if (hasColumn("ethnicities")) col("ethnicities") else nullDemographics
+
+      df.withColumn("race", race)
+        .withColumn("ethnicity", ethnicity)
+        .drop("races", "ethnicities")
     }
 
     def addStudy(studyDf: DataFrame): DataFrame = {

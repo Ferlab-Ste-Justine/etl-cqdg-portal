@@ -11,13 +11,17 @@ case class NORMALIZED_PATIENT(
       `display` = null,
       `collect_method` = CODEABLE(`code` = "Clinician-recorded", `display` = null)
     ),
-    `race`: DEMOGRAPHICS = DEMOGRAPHICS(
-      `code` = "White",
-      `display` = null,
-      `collect_method` = CODEABLE(`code` = "Self-identified", `display` = null)
+    `races`: MULTI_VALUE_DEMOGRAPHICS = MULTI_VALUE_DEMOGRAPHICS(
+      `code` = Seq("White", "Black", "Another Racial Category"),
+      `another_category` = Seq("Metis")
+    ),
+    `ethnicities`: Option[MULTI_VALUE_DEMOGRAPHICS] = Some(
+      MULTI_VALUE_DEMOGRAPHICS(
+        `code` = Seq("Haitian", "Another Ethnic or Cultural Origin"),
+        `another_category` = Seq("Lebanese", "Italian")
+      )
     ),
     `age_at_recruitment`: String = "HP:0011462",
-    `ethnicity`: String = "French Canadian",
     `submitter_participant_id`: String = "HSJ-184-106",
     `vital_status`: String = "Alive",
     `age_of_death`: String = null,
@@ -30,4 +34,11 @@ case class DEMOGRAPHICS(
     `display`: String = null,
     `another_category`: Option[String] = None,
     `collect_method`: CODEABLE = CODEABLE(`code` = "Self-identified", `display` = null)
+)
+
+case class MULTI_VALUE_DEMOGRAPHICS(
+    `code`: Seq[String] = Seq("White"),
+    `display`: Seq[String] = Seq.empty,
+    `collect_method`: CODEABLE = CODEABLE(`code` = "Self-identified", `display` = null),
+    `another_category`: Seq[String] = Seq.empty
 )

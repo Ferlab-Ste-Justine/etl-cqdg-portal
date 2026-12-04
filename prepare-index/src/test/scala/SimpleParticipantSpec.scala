@@ -50,7 +50,10 @@ class SimpleParticipantSpec extends AnyFlatSpec with Matchers with WithSparkSess
     val simple_participant = output("simple_participant").as[SIMPLE_PARTICIPANT].collect()
 
     simple_participant.length shouldBe 3
-
+    simple_participant.map(_.`race`).distinct shouldBe Array(MULTI_VALUE_DEMOGRAPHICS())
+    simple_participant.map(_.`ethnicity`).distinct shouldBe Array(
+      Some(MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("French Canadian")))
+    )
   }
 
   it should "add cause_of_death only to participants with a cause of death Observation" in {

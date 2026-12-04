@@ -12,7 +12,6 @@ object Transformations {
     Custom(
       _.select("fhir_id", "study_id", "identifier", "extension", "meta")
         .withColumn("age_at_recruitment", ageFromExtension(col("extension"), AGE_AT_RECRUITMENT_S_D))
-        .withColumn("ethnicity", extractFromExtensionValueCoding(col("extension"), ETHNICITY_S_D))
         .withColumn(
           "submitter_participant_id",
           firstNonNull(filter(col("identifier"), col => col("use") === "secondary"))("value")
@@ -28,13 +27,18 @@ object Transformations {
         .withColumn("sex_at_birth", extractDemographicStruct(col("sexAtBirthExt"), "sexAtBirth"))
         .withColumn("sex", lower(extractFromExtensionValueCoding(col("sexAtBirthExt"), "sexAtBirth")))
         .withColumn("raceExt", firstNonNull(filter(col("extension"), col => col("url") === RACE_S_D))("extension"))
-        .withColumn("race", extractDemographicStruct(col("raceExt"), "race"))
+        .withColumn("races", extractMultiValueDemographicStruct(col("raceExt"), "race"))
+        .withColumn(
+          "ethnicityExt",
+          firstNonNull(filter(col("extension"), col => col("url") === ETHNICITY_S_D))("extension")
+        )
+        .withColumn("ethnicities", extractMultiValueDemographicStruct(col("ethnicityExt"), "ethnicity"))
         .withColumn(
           "security",
           filter(col("meta")("security"), col => col("system") === SYSTEM_CONFIDENTIALITY)(0)("code")
         )
     ),
-    Drop("identifier", "extension", "meta", "genderExt", "sexAtBirthExt", "raceExt")
+    Drop("identifier", "extension", "meta", "genderExt", "sexAtBirthExt", "raceExt", "ethnicityExt")
   )
 
   val taskMappings: List[Transformation] = List(

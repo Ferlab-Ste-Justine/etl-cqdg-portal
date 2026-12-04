@@ -7,7 +7,7 @@ case class PATIENT(
     `sex`: String = "male",
     `deceasedBoolean`: Boolean = false,
     `age_at_recruitment`: String = "Young",
-    `ethnicity`: String = "European",
+    `ethnicity`: Option[MULTI_VALUE_DEMOGRAPHICS] = Some(MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("French Canadian"))),
     `submitter_participant_id`: String = "35849427674",
     `age_of_death`: String = null,
     `is_affected`: String = null
@@ -20,11 +20,10 @@ case class PATIENT_INPUT(
     `sex`: String = "Female",
     `sex_at_birth`: DEMOGRAPHICS =
       DEMOGRAPHICS(`code` = "Female", `collect_method` = CODEABLE(`code` = "Clinician-recorded", `display` = null)),
-    `race`: DEMOGRAPHICS =
-      DEMOGRAPHICS(`code` = "White", `collect_method` = CODEABLE(`code` = "Self-identified", `display` = null)),
+    `races`: MULTI_VALUE_DEMOGRAPHICS = MULTI_VALUE_DEMOGRAPHICS(),
     `vital_status`: String = "Alive",
     `age_at_recruitment`: String = "Young",
-    `ethnicity`: String = "European",
+    `ethnicities`: Option[MULTI_VALUE_DEMOGRAPHICS] = Some(MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("French Canadian"))),
     `submitter_participant_id`: String = "35849427674",
     `security`: String = "U",
     `age_of_death`: String = "Old"
@@ -35,6 +34,14 @@ case class DEMOGRAPHICS(
     `display`: String = null,
     `another_category`: Option[String] = None,
     `collect_method`: CODEABLE = CODEABLE(`code` = "Self-identified", `display` = null)
+)
+
+/** Multi-valued demographics (race, ethnicity); [[DEMOGRAPHICS]] stays for gender and sex at birth. */
+case class MULTI_VALUE_DEMOGRAPHICS(
+    `code`: Seq[String] = Seq("White"),
+    `display`: Seq[String] = Seq.empty,
+    `collect_method`: CODEABLE = CODEABLE(`code` = "Self-identified", `display` = null),
+    `another_category`: Seq[String] = Seq.empty
 )
 
 case class CAUSE_OF_DEATH(
@@ -58,7 +65,7 @@ case class PATIENT_OUPUT(
     `sex`: String = "female",
     `vital_status`: String = "Unknown",
     `age_at_recruitment`: String = "215574198069",
-    `ethnicity`: String = "french canadian",
+    `ethnicity`: Option[MULTI_VALUE_DEMOGRAPHICS] = Some(MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("French Canadian"))),
     `submitter_participant_id`: String = "35849409716",
     `age_of_death`: String = null,
     `family_relationships`: Seq[FAMILY_RELATIONSHIP_OUTPUT] = Seq(FAMILY_RELATIONSHIP_OUTPUT())
