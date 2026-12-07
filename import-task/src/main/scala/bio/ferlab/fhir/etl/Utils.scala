@@ -42,6 +42,30 @@ object Utils {
     ).as(_type)
   }
 
+  /** Multi-valued sibling of [[extractDemographicStruct]] (race, ethnicity): `code`, `display` and `another_category`
+    * are arrays holding every `<_type>` / `<_type>AnotherCategory` sub-extension, without nulls nor duplicates. The
+    * collection method stays single-valued. The whole struct is null when the container extension is absent.
+    */
+  def extractMultiValueDemographicStruct(ext: Column, _type: String): Column = {
+    def distinctNonNull(values: Column): Column = array_distinct(filter(values, v => v.isNotNull))
+    val typeExts = filter(ext, col => col("url") === _type)
+    val collectMethodExt = firstNonNull(filter(ext, col => col("url") === s"${_type}CollectionMethod"))
+
+    when(
+      ext.isNotNull,
+      struct(
+        distinctNonNull(transform(typeExts, e => e("valueCodeableConcept")("coding")(0)("code"))).as("code"),
+        distinctNonNull(transform(typeExts, e => e("valueCodeableConcept")("coding")(0)("display"))).as("display"),
+        struct(
+          collectMethodExt("valueCodeableConcept")("coding")(0)("code").as("code"),
+          collectMethodExt("valueCodeableConcept")("coding")(0)("display").as("display")
+        ).as("collect_method"),
+        distinctNonNull(filter(ext, col => col("url") === s"${_type}AnotherCategory")("valueString"))
+          .as("another_category")
+      )
+    ).as(_type)
+  }
+
   def extractFromExtensionValueCoding(extensionCol: Column, url: String): Column =
     extractDisplayOrCode(
       firstNonNull(filter(extensionCol, col => col("url") === url))("valueCodeableConcept")("coding")

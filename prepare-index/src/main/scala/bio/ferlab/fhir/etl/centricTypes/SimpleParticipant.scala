@@ -54,7 +54,7 @@ class SimpleParticipant(studyIds: List[String])(implicit configuration: Configur
       currentRunDateTime: LocalDateTime = LocalDateTime.now()
   )(implicit spark: SparkSession): Map[String, DataFrame] = {
 
-    val patientDF = data(normalized_patient.id)
+    val patientDF = data(normalized_patient.id).withMultiValueDemographicColumns
 
     val shortStudyCode = data(normalized_researchstudy.id)
       .select("fhir_id", "study_code")

@@ -13,7 +13,6 @@ case class SPECIMEN_ENRICHED(
     `submitter_biospecimen_id`: String = "BS_2",
     `sex`: String = "female",
     `vital_status`: String = "Unknown",
-    `ethnicity`: String = "European",
     `is_a_proband`: Option[Boolean] = Some(false),
     `is_affected`: Option[Boolean] = Some(false),
     `participant_fhir_id`: String = "P2",

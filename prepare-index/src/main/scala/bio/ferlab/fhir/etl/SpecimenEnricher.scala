@@ -79,7 +79,6 @@ case class SpecimenEnricher(rc: RuntimeETLContext, studyIds: Seq[String]) extend
         "subject",
         "sex",
         "vital_status",
-        "ethnicity",
         "is_a_proband",
         "is_affected",
         "participant_fhir_id",

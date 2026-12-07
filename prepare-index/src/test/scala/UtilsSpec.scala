@@ -8,6 +8,23 @@ import org.apache.spark.sql.{DataFrame, Row, functions}
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
+/** normalized_patient after CQDG-1725: legacy `race` struct / `ethnicity` string next to `races` / `ethnicities`. */
+case class LEGACY_AND_MULTI_VALUE_PATIENT(
+    `fhir_id`: String,
+    `race`: Option[LEGACY_DEMOGRAPHICS] = None,
+    `ethnicity`: Option[String] = None,
+    `races`: Option[MULTI_VALUE_DEMOGRAPHICS] = None,
+    `ethnicities`: Option[MULTI_VALUE_DEMOGRAPHICS] = None
+)
+
+/** Single-valued race as written by import-task before CQDG-1725 (same field order). */
+case class LEGACY_DEMOGRAPHICS(
+    `code`: String,
+    `display`: String = null,
+    `collect_method`: CODEABLE = CODEABLE(`code` = "Self-identified", `display` = null),
+    `another_category`: String = null
+)
+
 class UtilsSpec extends AnyFlatSpec with Matchers with WithSparkSession {
 
   import spark.implicits._
@@ -297,5 +314,58 @@ class UtilsSpec extends AnyFlatSpec with Matchers with WithSparkSession {
 
     output.columns should contain theSameElementsAs Seq("fhir_id", "dataset")
     output.select("dataset").as[Seq[String]].collect() shouldBe Array(Seq("d1"))
+  }
+
+  "withMultiValueDemographicColumns" should "expose races / ethnicities as race / ethnicity, falling back to the legacy race" in {
+    val reImported = MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("Black", "White"), `another_category` = Seq("Metis"))
+    val ethnicity = MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("Haitian"))
+    val input = Seq(
+      LEGACY_AND_MULTI_VALUE_PATIENT("re-imported", `races` = Some(reImported), `ethnicities` = Some(ethnicity)),
+      LEGACY_AND_MULTI_VALUE_PATIENT("re-imported without ethnicity", `races` = Some(reImported)),
+      LEGACY_AND_MULTI_VALUE_PATIENT(
+        "not re-imported",
+        `race` = Some(LEGACY_DEMOGRAPHICS(`code` = "Another Racial Category", `another_category` = "Metis")),
+        `ethnicity` = Some("French Canadian")
+      ),
+      LEGACY_AND_MULTI_VALUE_PATIENT("nothing")
+    ).toDS()
+
+    val output = input.toDF().withMultiValueDemographicColumns
+
+    output.columns should contain noElementsOf Seq("races", "ethnicities")
+    output
+      .select("fhir_id", "race", "ethnicity")
+      .as[(String, Option[MULTI_VALUE_DEMOGRAPHICS], Option[MULTI_VALUE_DEMOGRAPHICS])]
+      .collect() should contain theSameElementsAs Seq(
+      ("re-imported", Some(reImported), Some(ethnicity)),
+      ("re-imported without ethnicity", Some(reImported), None),
+      (
+        "not re-imported",
+        Some(MULTI_VALUE_DEMOGRAPHICS(`code` = Seq("Another Racial Category"), `another_category` = Seq("Metis"))),
+        None // the deprecated QCEthnicity string is not indexed anymore
+      ),
+      ("nothing", None, None)
+    )
+  }
+
+  it should "rename races / ethnicities when there are no legacy columns" in {
+    val race = MULTI_VALUE_DEMOGRAPHICS()
+    val input = Seq(LEGACY_AND_MULTI_VALUE_PATIENT("p1", `races` = Some(race))).toDF().drop("race", "ethnicity")
+
+    val output = input.withMultiValueDemographicColumns
+
+    output.columns should contain theSameElementsAs Seq("fhir_id", "race", "ethnicity")
+    output
+      .select("race", "ethnicity")
+      .as[(Option[MULTI_VALUE_DEMOGRAPHICS], Option[MULTI_VALUE_DEMOGRAPHICS])]
+      .collect() shouldBe Array((Some(race), None))
+  }
+
+  it should "add a null race and ethnicity when the table has neither" in {
+    val output = Seq("p1").toDF("fhir_id").withMultiValueDemographicColumns
+
+    output.schema("race").dataType shouldBe MultiValueDemographicsType
+    output.schema("ethnicity").dataType shouldBe MultiValueDemographicsType
+    output.select("race", "ethnicity").collect() shouldBe Array(Row(null, null))
   }
 }
