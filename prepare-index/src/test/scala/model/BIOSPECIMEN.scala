@@ -15,7 +15,8 @@ case class BIOSPECIMEN(
     `submitter_biospecimen_id`: String = "cag_sp_20832",
     `sample_id`: String = "sam1",
     `sample_2_id`: String = "sam1",
-    `sample_type`: String = "DNA (NCIT:C449)"
+    `sample_type`: String = "DNA (NCIT:C449)",
+    `sample_source_fraction`: Option[String] = None
 //                        `submitter_participant_id`: String = "35849414972"
 )
 

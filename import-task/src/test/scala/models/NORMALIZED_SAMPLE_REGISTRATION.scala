@@ -7,6 +7,7 @@ case class NORMALIZED_SAMPLE_REGISTRATION(
     `parent`: String = "BIO0000003",
     `fhir_id`: String = "SAM0000002",
     `sample_type`: SAMPLE_TYPE = SAMPLE_TYPE(),
+    `sample_source_fraction`: CODEABLE = CODEABLE(`code` = "NCIT:C185204", `display` = null),
     `submitter_sample_id`: String = "S03387",
     `study_id`: String = "study1"
 )

@@ -54,7 +54,9 @@ class FileCentric(studyIds: List[String])(implicit configuration: Configuration)
         .addParticipantWithBiospecimen(
           data(simple_participant.id),
           biospeciemDF,
-          data(normalized_sample_registration.id).joinNcitTerms(data(ncit_terms.id), "sample_type")
+          data(normalized_sample_registration.id)
+            .joinNcitTerms(data(ncit_terms.id), "sample_type")
+            .joinNcitTerms(data(ncit_terms.id), "sample_source_fraction")
         )
         .addStudy(data(es_index_study_centric.id))
         .addSequencingExperiment(data(normalized_sequencing_experiment.id))

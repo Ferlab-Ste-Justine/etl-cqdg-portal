@@ -115,7 +115,12 @@ class BiospecimenCentricSpec extends AnyFlatSpec with Matchers with WithSparkSes
         )
       ).toDF(),
       "normalized_sample_registration" -> Seq(
-        SAMPLE_INPUT(`subject` = "P1", `parent` = "B1", `fhir_id` = "sam1"),
+        SAMPLE_INPUT(
+          `subject` = "P1",
+          `parent` = "B1",
+          `fhir_id` = "sam1",
+          `sample_source_fraction` = CODEABLE(`code` = "NCIT:C185204", `display` = null)
+        ),
         SAMPLE_INPUT(`subject` = "P3", `parent` = "B4", `fhir_id` = "sam2")
       ).toDF(),
       "ncit_terms" -> read(getClass.getResource("/ncit_terms").toString, "Parquet", Map(), None, None)
@@ -178,6 +183,7 @@ class BiospecimenCentricSpec extends AnyFlatSpec with Matchers with WithSparkSes
           )
         ),
         `sample_id` = "sam1",
+        `sample_source_fraction` = Some("Plasma Sample (NCIT:C185204)"),
         `submitter_sample_id` = "35849414972"
       )
     )

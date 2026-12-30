@@ -329,11 +329,22 @@ object Transformations {
 
   val sampleRegistrationMappings: List[Transformation] = List(
     Custom {
-      _.select("identifier", "type", "subject", "parent", "study_id", "fhir_id")
+      _.select("identifier", "extension", "type", "subject", "parent", "study_id", "fhir_id")
         .where(size(col("parent")) > 0)
         .withColumn(
           "sample_type",
           transform(col("type")("coding"), col => struct(col("system") as "system", col("code") as "code"))(0)
+        )
+        .withColumn(
+          "sample_source_fraction",
+          struct(
+            firstNonNull(
+              filter(col("extension"), col => col("url") === SAMPLE_SOURCE_FRACTION_S_D)
+            )("valueCodeableConcept")("coding")(0)("code").as("code"),
+            firstNonNull(
+              filter(col("extension"), col => col("url") === SAMPLE_SOURCE_FRACTION_S_D)
+            )("valueCodeableConcept")("coding")(0)("display").as("display")
+          )
         )
         .withColumn(
           "submitter_sample_id",
@@ -345,7 +356,7 @@ object Transformations {
           firstNonNull(transform(col("parent"), col => regexp_extract(col("reference"), specimenExtract, 1)))
         )
     },
-    Drop("identifier", "type")
+    Drop("identifier", "extension", "type")
   )
 
   val observationCauseOfDeathMappings: List[Transformation] = List(
