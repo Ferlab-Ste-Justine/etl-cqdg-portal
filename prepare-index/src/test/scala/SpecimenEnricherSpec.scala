@@ -45,7 +45,8 @@ class SpecimenEnricherSpec extends AnyFlatSpec with Matchers with WithSparkSessi
           `fhir_id` = "FHIR_SAMPLE1",
           subject = "P1",
           parent = "FHIR_BS_1",
-          `submitter_sample_id` = "SAMPLE1"
+          `submitter_sample_id` = "SAMPLE1",
+          `sample_source_fraction` = CODEABLE(`code` = "NCIT:C185204", `display` = null)
         ),
         SAMPLE_INPUT(
           `fhir_id` = "FHIR_SAMPLE2",
@@ -96,6 +97,7 @@ class SpecimenEnricherSpec extends AnyFlatSpec with Matchers with WithSparkSessi
         `is_affected` = Some(true),
         `sample_id` = "SAMPLE1",
         `fhir_sample_id` = "FHIR_SAMPLE1",
+        `sample_source_fraction` = Some("Plasma Sample (NCIT:C185204)"),
         is_a_proband = Some(true),
         `mother_id` = Some("P3"),
         `father_id` = Some("P2")

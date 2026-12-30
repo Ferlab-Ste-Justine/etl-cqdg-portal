@@ -22,6 +22,7 @@ case class BIOSPECIMEN_CENTRIC(
     `files`: Seq[FILE_WITH_SEQ_EXPERIMENT] = Nil,
     `sample_id`: String = "SAM0258735",
     `sample_type`: String = "DNA (NCIT:C449)",
+    `sample_source_fraction`: Option[String] = None,
     `submitter_sample_id`: String = "11132816"
 )
 

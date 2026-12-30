@@ -27,12 +27,12 @@ case class SpecimenEnricher(rc: RuntimeETLContext, studyIds: Seq[String]) extend
   private val ncit_terms: DatasetConf = conf.getDataset("ncit_terms")
 
   override def extract(lastRunDateTime: LocalDateTime, currentRunDateTime: LocalDateTime): Map[String, DataFrame] = {
-    Seq(patient, specimen, group, family_relationship, sample_registration, study, disease, disease_status)
+    (Seq(patient, specimen, group, family_relationship, sample_registration, study, disease, disease_status)
       .map(ds =>
         ds.id -> ds.read
           .where(col("study_id").isin(studyIds: _*))
-      )
-      .toMap
+      ) ++
+      Seq(ncit_terms.id -> ncit_terms.read)).toMap
   }
 
   override def transformSingle(
@@ -91,7 +91,11 @@ case class SpecimenEnricher(rc: RuntimeETLContext, studyIds: Seq[String]) extend
     data(specimen.id)
       .joinNcitTerms(data(ncit_terms.id), "biospecimen_tissue_source")
       .join(patientDf, Seq("subject"))
-      .addSamplesToBiospecimen(data(sample_registration.id).joinNcitTerms(data(ncit_terms.id), "sample_type"))
+      .addSamplesToBiospecimen(
+        data(sample_registration.id)
+          .joinNcitTerms(data(ncit_terms.id), "sample_type")
+          .joinNcitTerms(data(ncit_terms.id), "sample_source_fraction")
+      )
       .withColumnRenamed("fhir_id", "biospecimen_id")
       .withColumnRenamed("sample_id", "fhir_sample_id")
       .withColumnRenamed("submitter_sample_id", "sample_id")

@@ -28,6 +28,7 @@ case class SAMPLE_INPUT(
     `study_id`: String = "STU0000001",
     `fhir_id`: String = "SAM0252957",
     `sample_type`: CODE_SYSTEM_INPUT = CODE_SYSTEM_INPUT(),
+    `sample_source_fraction`: CODEABLE = CODEABLE(`code` = null, `display` = null),
     `submitter_sample_id`: String = "35849414972"
 )
 

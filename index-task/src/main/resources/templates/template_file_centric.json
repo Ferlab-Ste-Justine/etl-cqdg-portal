@@ -137,6 +137,9 @@
             "sample_type": {
               "type": "keyword"
             },
+            "sample_source_fraction": {
+              "type": "keyword"
+            },
             "submitter_sample_id": {
               "type": "keyword"
             },
@@ -809,6 +812,9 @@
                   "type": "keyword"
                 },
                 "sample_type": {
+                  "type": "keyword"
+                },
+                "sample_source_fraction": {
                   "type": "keyword"
                 },
                 "submitter_sample_id": {

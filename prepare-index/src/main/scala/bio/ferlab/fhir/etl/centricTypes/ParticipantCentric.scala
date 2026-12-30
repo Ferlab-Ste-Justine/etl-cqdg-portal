@@ -52,7 +52,9 @@ class ParticipantCentric(studyIds: List[String])(implicit configuration: Configu
       .joinNcitTermsReplaceDisplay(data(ncit_terms.id), "cancer_anatomic_location")
 
     val sampleRegistrationDF =
-      data(normalized_sample_registration.id).joinNcitTerms(data(ncit_terms.id), "sample_type")
+      data(normalized_sample_registration.id)
+        .joinNcitTerms(data(ncit_terms.id), "sample_type")
+        .joinNcitTerms(data(ncit_terms.id), "sample_source_fraction")
 
     // All biospecimens/samples of the participant, independent of its files: a sample without any file of its own
     // must stay listed on the participant.

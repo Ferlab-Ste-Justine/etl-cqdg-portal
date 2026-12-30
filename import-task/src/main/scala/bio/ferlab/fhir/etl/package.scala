@@ -30,6 +30,7 @@ package object etl {
   val TUMOR_HISTOLOGICAL_TYPE_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/TumorHistologicalType"
   val TUMOR_NORMAL_DESIGNATION_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/TumorNormalDesignation"
   val CANCER_BIOSPECIMEN_TYPE_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/CancerBiospecimenType"
+  val SAMPLE_SOURCE_FRACTION_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/SampleSourceFraction"
   val SEX_AT_BIRTH_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/SexAtBirth"
   val RACE_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/Race"
   val VITAL_STATUS_S_D = s"$SYSTEM_URL_CQDG/StructureDefinition/VitalStatus"

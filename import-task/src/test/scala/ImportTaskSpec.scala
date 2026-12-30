@@ -129,6 +129,11 @@ class ImportTaskSpec extends AnyFlatSpec with Matchers with MinioServer {
     normalizedCauseOfDeath.filter(_.`fhir_id` == "PRT0000001").head shouldEqual NORMALIZED_CAUSE_OF_DEATH()
     normalizedBiospecimen.filter(_.`fhir_id` == "BIO0000001").head shouldEqual NORMALIZED_BIOSPECIMEN()
     normalizedSampleRegistration.filter(_.`subject` == "PRT0000005").head shouldEqual NORMALIZED_SAMPLE_REGISTRATION()
+    // Optional field: samples without the extension have no source fraction
+    normalizedSampleRegistration
+      .filter(_.`subject` == "PRT0000004")
+      .head
+      .`sample_source_fraction` shouldEqual CODEABLE(`code` = null, `display` = null)
     normalizedResearchStudy.head shouldEqual NORMALIZED_RESEARCH_STUDY()
     normalizedDocumentReference.filter(_.`fhir_id` == "FIL0000101").head shouldBe NORMALIZED_DOCUMENT_REFERENCE()
     group.filter(_.`internal_family_id` == "FM00000001").head shouldEqual NORMALIZED_GROUP()

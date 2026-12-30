@@ -18,6 +18,7 @@ case class SPECIMEN_ENRICHED(
     `participant_fhir_id`: String = "P2",
     `fhir_sample_id`: String = "FHIR_SAMPLE2",
     `sample_type`: String = "DNA (NCIT:C449)",
+    `sample_source_fraction`: Option[String] = None,
     `sample_id`: String = "SAMPLE2",
     `mother_id`: Option[String] = None,
     `father_id`: Option[String] = None,

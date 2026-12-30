@@ -60,7 +60,9 @@ class BiospecimenCentric(studyIds: List[String])(implicit configuration: Configu
         .addStudy(data(es_index_study_centric.id))
         .addParticipant(data(simple_participant.id))
         .addSamplesToBiospecimen(
-          data(normalized_sample_registration.id).joinNcitTerms(data(ncit_terms.id), "sample_type")
+          data(normalized_sample_registration.id)
+            .joinNcitTerms(data(ncit_terms.id), "sample_type")
+            .joinNcitTerms(data(ncit_terms.id), "sample_source_fraction")
         )
         .addFilesBySample(documentReferenceDF, data(normalized_sequencing_experiment.id))
         .withColumnRenamed("fhir_id", "biospecimen_id")

@@ -649,6 +649,9 @@
         "sample_type": {
           "type": "keyword"
         },
+        "sample_source_fraction": {
+          "type": "keyword"
+        },
         "submitter_sample_id": {
           "type": "keyword",
           "normalizer": "custom_normalizer"

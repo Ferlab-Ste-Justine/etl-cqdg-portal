@@ -85,7 +85,12 @@ class FileCentricSpec extends AnyFlatSpec with Matchers with WithSparkSession {
         )
       ).toDF(),
       "normalized_sample_registration" -> Seq(
-        SAMPLE_INPUT(`subject` = "P1", `parent` = "B1", `fhir_id` = "sam1"),
+        SAMPLE_INPUT(
+          `subject` = "P1",
+          `parent` = "B1",
+          `fhir_id` = "sam1",
+          `sample_source_fraction` = CODEABLE(`code` = "NCIT:C185204", `display` = null)
+        ),
         SAMPLE_INPUT(`subject` = "P1", `parent` = "B2", `fhir_id` = "sam2")
       ).toDF(),
       "ncit_terms" -> GenericLoader.read(getClass.getResource("/ncit_terms").toString, "Parquet", Map(), None, None)
@@ -100,6 +105,7 @@ class FileCentricSpec extends AnyFlatSpec with Matchers with WithSparkSession {
 
     val biospecimenB1 = BIOSPECIMEN(
       `biospecimen_id` = "B1",
+      `sample_source_fraction` = Some("Plasma Sample (NCIT:C185204)"),
       cancer_anatomic_location = CODE_SYSTEM_TEXT(
         display = "Blood (NCIT:C12434)",
         code = "NCIT:C12434",

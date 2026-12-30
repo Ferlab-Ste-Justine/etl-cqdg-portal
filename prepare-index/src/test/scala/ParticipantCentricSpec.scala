@@ -46,7 +46,12 @@ class ParticipantCentricSpec extends AnyFlatSpec with Matchers with WithSparkSes
         TASK(fhir_id = "2", ldm_sample_id = "S16524")
       ).toDF(),
       "normalized_sample_registration" -> Seq(
-        SAMPLE_INPUT(fhir_id = "S1", `subject` = "P1", `parent` = "B1"),
+        SAMPLE_INPUT(
+          fhir_id = "S1",
+          `subject` = "P1",
+          `parent` = "B1",
+          `sample_source_fraction` = CODEABLE(`code` = "NCIT:C185204", `display` = null)
+        ),
         SAMPLE_INPUT(fhir_id = "S2", `subject` = "P2", `parent` = "B2")
       ).toDF(),
       "es_index_study_centric" -> Seq(STUDY_CENTRIC()).toDF(),
@@ -67,6 +72,7 @@ class ParticipantCentricSpec extends AnyFlatSpec with Matchers with WithSparkSes
             `biospecimen_id` = "B1",
             `sample_id` = "S1",
             `sample_2_id` = "S1",
+            `sample_source_fraction` = Some("Plasma Sample (NCIT:C185204)"),
             cancer_anatomic_location = CODE_SYSTEM_TEXT(
               display = "Blood (NCIT:C12434)",
               code = "NCIT:C12434",
@@ -96,6 +102,7 @@ class ParticipantCentricSpec extends AnyFlatSpec with Matchers with WithSparkSes
                 age_biospecimen_collection = "Young",
                 sample_id = "S1",
                 sample_2_id = "S1",
+                `sample_source_fraction` = Some("Plasma Sample (NCIT:C185204)"),
                 cancer_anatomic_location = CODE_SYSTEM_TEXT(
                   display = "Blood (NCIT:C12434)",
                   code = "NCIT:C12434",
